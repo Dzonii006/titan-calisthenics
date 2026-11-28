@@ -28,7 +28,17 @@ export class RoutinesView {
           ${programs.map(prog => {
             const exercises = prog.exerciseIds.map(id => appState.getExercise(id)).filter(Boolean);
             const totalSets = exercises.reduce((sum, e) => sum + (e.laterality === 'Unilateral' ? (e.targetSets || 3) * 2 : (e.targetSets || 3)), 0);
+            const isBoxingRoutine = exercises.length > 0 && exercises.every(e => e.type === 'Boxing');
             const isExpanded = this.expandedRoutineId === prog.id;
+
+            const fmtTarget = (ex) => {
+              if (ex.type === 'Boxing') {
+                const m = Math.floor((ex.targetValue || 180) / 60);
+                const s = (ex.targetValue || 180) % 60;
+                return `${m}:${String(s).padStart(2, '0')}`;
+              }
+              return `${ex.targetValue}${ex.type === 'Isometric' ? 's' : ''}`;
+            };
 
             return `
               <div class="bg-[#18181b] border ${isExpanded ? 'border-zinc-600' : 'border-zinc-800'} rounded-2xl overflow-hidden transition-all shadow-sm">
@@ -40,9 +50,15 @@ export class RoutinesView {
                     </span>
                     <h3 class="text-lg font-bold text-white tracking-tight">${prog.name}</h3>
                     <div class="flex items-center gap-2 text-xs text-zinc-400 font-mono pt-1">
-                      <span>${exercises.length} Exercises</span>
-                      <span>•</span>
-                      <span>${totalSets} Sets</span>
+                      ${isBoxingRoutine ? `
+                        <span>${exercises.length} Rounds</span>
+                        <span>•</span>
+                        <span>3 Min Work / 1 Min Rest</span>
+                      ` : `
+                        <span>${exercises.length} Exercises</span>
+                        <span>•</span>
+                        <span>${totalSets} Sets</span>
+                      `}
                     </div>
                   </div>
 
@@ -71,8 +87,12 @@ export class RoutinesView {
                             <span class="text-zinc-200 font-medium">${ex.name}</span>
                           </div>
                           <div class="font-mono text-zinc-400 text-[11px]">
-                            ${ex.targetSets} × ${ex.targetValue}${ex.type === 'Isometric' ? 's' : ''}${ex.laterality === 'Unilateral' ? ' / side' : ''}
-                            <span class="text-zinc-500">(${ex.laterality === 'Unilateral' ? (ex.targetSets || 3) * 2 : (ex.targetSets || 3)} sets • ${ex.restInterval}s)</span>
+                            ${ex.type === 'Boxing' ? `
+                              ${fmtTarget(ex)} <span class="text-zinc-500">(${ex.restInterval > 0 ? `${ex.restInterval}s rest` : 'final'})</span>
+                            ` : `
+                              ${ex.targetSets} × ${fmtTarget(ex)}${ex.laterality === 'Unilateral' ? ' / side' : ''}
+                              <span class="text-zinc-500">(${ex.laterality === 'Unilateral' ? (ex.targetSets || 3) * 2 : (ex.targetSets || 3)} sets • ${ex.restInterval}s)</span>
+                            `}
                           </div>
                         </div>
                       `).join('')}

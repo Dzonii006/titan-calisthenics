@@ -166,6 +166,90 @@ class SoundManager {
     this.vibrate([80]);
   }
 
+  // Classic triple-strike metallic boxing ring bell ("ding-ding-ding!")
+  playBoxingBell() {
+    if (!this.soundEnabled) return;
+    try {
+      this.init();
+      if (!this.ctx) return;
+
+      const strikeTimes = [0, 0.22, 0.44];
+      const partials = [
+        { freq: 920, gain: 0.45, dur: 1.0 },
+        { freq: 1845, gain: 0.28, dur: 0.85 },
+        { freq: 2790, gain: 0.16, dur: 0.65 },
+        { freq: 3960, gain: 0.10, dur: 0.45 }
+      ];
+
+      const baseTime = this.ctx.currentTime;
+      for (const offset of strikeTimes) {
+        const t = baseTime + offset;
+        for (const p of partials) {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(p.freq, t);
+
+          gain.gain.setValueAtTime(p.gain, t);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + p.dur);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + p.dur);
+        }
+      }
+    } catch (e) {
+      console.warn("Boxing bell playback error:", e);
+    }
+    this.vibrate([120, 80, 120, 80, 220]);
+  }
+
+  // 10-second round warning clapper (3 sharp wooden knocks)
+  playBoxingClapper() {
+    if (!this.soundEnabled) return;
+    try {
+      this.init();
+      if (!this.ctx) return;
+
+      const knocks = [0, 0.14, 0.28];
+      const baseTime = this.ctx.currentTime;
+      for (const offset of knocks) {
+        const t = baseTime + offset;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(1450, t);
+        osc.frequency.exponentialRampToValueAtTime(620, t + 0.035);
+
+        gain.gain.setValueAtTime(0.75, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.05);
+      }
+    } catch (e) {
+      console.warn("Boxing clapper playback error:", e);
+    }
+    this.vibrate([50, 60, 50, 60, 50]);
+  }
+
+  // Sub-interval transition cue (e.g., 20s sprint / 10s footwork)
+  playIntervalSwitch(isSprint) {
+    if (isSprint) {
+      this.playTone(1318.5, 'triangle', 0.09, 0.55);
+      setTimeout(() => {
+        this.playTone(1760, 'triangle', 0.14, 0.6);
+      }, 90);
+      this.vibrate([80, 40, 80]);
+    } else {
+      this.playTone(659.25, 'sine', 0.18, 0.45);
+      this.vibrate([100]);
+    }
+  }
+
   vibrate(pattern) {
     if (!this.vibrateEnabled) return;
     if (navigator.vibrate) {

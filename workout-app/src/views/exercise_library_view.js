@@ -75,7 +75,9 @@ export class ExerciseLibraryView {
 
                 <div class="text-right font-mono">
                   <div class="text-sm font-semibold text-white">
-                    ${ex.targetSets} × ${ex.targetValue}${ex.type === 'Isometric' ? 's' : ''}${ex.laterality === 'Unilateral' ? ' / side' : ''}
+                    ${ex.type === 'Boxing'
+                      ? `${ex.targetSets} × ${Math.floor(ex.targetValue / 60)}:${String(ex.targetValue % 60).padStart(2, '0')}`
+                      : `${ex.targetSets} × ${ex.targetValue}${ex.type === 'Isometric' ? 's' : ''}${ex.laterality === 'Unilateral' ? ' / side' : ''}`}
                   </div>
                   <div class="text-[11px] text-zinc-400">
                     Rest: ${ex.restInterval}s
@@ -84,7 +86,7 @@ export class ExerciseLibraryView {
               </div>
 
               <div class="mt-2.5 pt-2 border-t border-zinc-800/60 flex items-center justify-between text-[11px] text-zinc-400 font-mono">
-                <span>Tempo: ${ex.type === 'Isometric' ? 'Hold' : (ex.repDuration ? `${ex.repDuration}s / rep` : 'Manual')}</span>
+                <span>Tempo: ${ex.type === 'Boxing' ? 'Round' : (ex.type === 'Isometric' ? 'Hold' : (ex.repDuration ? `${ex.repDuration}s / rep` : 'Manual'))}</span>
                 <span>${ex.weightTrackingEnabled ? `Weight: ${ex.weight || 0} ${appState.settings.weightUnit}` : 'Bodyweight'}</span>
               </div>
 
@@ -188,6 +190,7 @@ export class ExerciseLibraryView {
                 <select id="form-type" class="w-full bg-[#121214] border border-zinc-700 rounded-xl px-2 py-2 text-white text-xs">
                   <option value="Dynamic" ${this.editingExercise.type === 'Dynamic' ? 'selected' : ''}>Dynamic</option>
                   <option value="Isometric" ${this.editingExercise.type === 'Isometric' ? 'selected' : ''}>Isometric</option>
+                  <option value="Boxing" ${this.editingExercise.type === 'Boxing' ? 'selected' : ''}>Boxing</option>
                 </select>
               </div>
 
@@ -292,7 +295,7 @@ export class ExerciseLibraryView {
           targetSets,
           targetValue,
           restInterval,
-          repDuration: type === 'Isometric' ? null : repDuration,
+          repDuration: (type === 'Isometric' || type === 'Boxing') ? null : repDuration,
           weight,
           weightTrackingEnabled,
           cue

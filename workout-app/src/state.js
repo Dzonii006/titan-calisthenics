@@ -260,9 +260,11 @@ class AppState {
         targetSets: ex.targetSets || 3,
         targetValue: ex.targetValue || 10,
         restInterval: ex.restInterval || 60,
-        repDuration: ex.repDuration || (ex.type === 'Isometric' ? null : 3.5),
+        repDuration: ex.repDuration || ((ex.type === 'Isometric' || ex.type === 'Boxing') ? null : 3.5),
         weightTrackingEnabled: ex.weightTrackingEnabled !== undefined ? ex.weightTrackingEnabled : true,
         weight: match ? match.weight : 0,
+        combos: ex.combos || (match ? match.combos : undefined),
+        intervals: ex.intervals || (match ? match.intervals : undefined),
         cue: match ? match.cue : (ex.description || "")
       };
     });

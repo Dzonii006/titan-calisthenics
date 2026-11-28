@@ -3,7 +3,8 @@ export const DEFAULT_GROUPS = [
   { id: 1, name: "Upper Body", displayOrder: 0 },
   { id: 2, name: "Lower Body", displayOrder: 1 },
   { id: 3, name: "Core & Posture", displayOrder: 2 },
-  { id: 4, name: "Skill & Balance", displayOrder: 3 }
+  { id: 4, name: "Skill & Balance", displayOrder: 3 },
+  { id: 5, name: "Conditioning & Boxing", displayOrder: 4 }
 ];
 
 export const DEFAULT_EXERCISES = [
@@ -426,6 +427,87 @@ export const DEFAULT_EXERCISES = [
     weightTrackingEnabled: false,
     weight: 0,
     cue: "Smooth kick-up, fingers splayed gripping floor like tiger claws. Work fingertips to brake and catch balance."
+  },
+  {
+    id: 31,
+    name: "Round 1: Footwork & Single Jabs",
+    type: "Boxing",
+    group: "Conditioning & Boxing",
+    laterality: "Bilateral",
+    targetSets: 1,
+    targetValue: 180, // 3 mins
+    restInterval: 60,
+    repDuration: null,
+    weightTrackingEnabled: false,
+    weight: 0,
+    combos: ["1 (Jab)", "1 - 2 (Jab-Cross)", "Step & Pivot"],
+    cue: "Stay on balls of feet; move all directions without crossing feet. Snap jab (1) and 1-2. Stop punches at ~95% extension."
+  },
+  {
+    id: 32,
+    name: "Round 2: Core Combinations",
+    type: "Boxing",
+    group: "Conditioning & Boxing",
+    laterality: "Bilateral",
+    targetSets: 1,
+    targetValue: 180, // 3 mins
+    restInterval: 60,
+    repDuration: null,
+    weightTrackingEnabled: false,
+    weight: 0,
+    combos: ["1 - 2", "1 - 1 - 2", "1 - 2 - 3 (Hook)"],
+    cue: "Cycle 1-2, 1-1-2, and 1-2-3 (Jab-Cross-Hook). Pivot back foot and rotate hips; return hands straight to chin."
+  },
+  {
+    id: 33,
+    name: "Round 3: Defense & Angles",
+    type: "Boxing",
+    group: "Conditioning & Boxing",
+    laterality: "Bilateral",
+    targetSets: 1,
+    targetValue: 180, // 3 mins
+    restInterval: 60,
+    repDuration: null,
+    weightTrackingEnabled: false,
+    weight: 0,
+    combos: ["1 - 2 • Slip L/R", "1 - 2 - 3 • Roll", "Pivot Out"],
+    cue: "Throw 2–3 punches, then slip left/right or roll under a punch, then pivot out."
+  },
+  {
+    id: 34,
+    name: "Round 4: Speed Burnout",
+    type: "Boxing",
+    group: "Conditioning & Boxing",
+    laterality: "Bilateral",
+    targetSets: 1,
+    targetValue: 180, // 3 mins
+    restInterval: 60,
+    repDuration: null,
+    weightTrackingEnabled: false,
+    weight: 0,
+    combos: ["20s Fast Straight Punches", "10s Light Footwork"],
+    intervals: {
+      work: 20,
+      rest: 10,
+      workLabel: "FAST STRAIGHT PUNCHES",
+      restLabel: "LIGHT FOOTWORK"
+    },
+    cue: "Alternate 20s fast straight punches with 10s light footwork for the full round."
+  },
+  {
+    id: 35,
+    name: "Round 5 (Optional): Freestyle",
+    type: "Boxing",
+    group: "Conditioning & Boxing",
+    laterality: "Bilateral",
+    targetSets: 1,
+    targetValue: 180, // 3 mins
+    restInterval: 0,
+    repDuration: null,
+    weightTrackingEnabled: false,
+    weight: 0,
+    combos: ["Footwork", "Defense", "Free Combos"],
+    cue: "Combine footwork, defense, and combos at your own pace. Never lock elbows 100%; guard up."
   }
 ];
 
@@ -496,5 +578,16 @@ export const DEFAULT_PROGRAMS = [
       "Hollow body rock on floor: 15s"
     ],
     exerciseIds: [27, 28, 29, 30]
+  },
+  {
+    id: 7,
+    name: "Boxing Day - Shadowboxing & Conditioning",
+    subtitle: "4–5 Rounds × 3 Min Work / 1 Min Rest",
+    warmup: [
+      "Jumping jacks or light bounce in place: 60s",
+      "Arm circles & torso twists: 45s",
+      "Stance bounce & guard check (hands on cheekbones, elbows tucked): 45s"
+    ],
+    exerciseIds: [31, 32, 33, 34, 35]
   }
 ];

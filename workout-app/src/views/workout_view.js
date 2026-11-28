@@ -122,11 +122,42 @@ export class WorkoutView {
     return `${side} Side`;
   }
 
+  isTimed(ex) {
+    return ex && (ex.type === 'Isometric' || ex.type === 'Boxing');
+  }
+
+  isBoxing(ex) {
+    return ex && ex.type === 'Boxing';
+  }
+
+  formatTargetShort(ex) {
+    if (!ex) return '0r';
+    if (this.isBoxing(ex)) return this.formatTime(ex.targetValue || 180);
+    if (ex.type === 'Isometric') return `${ex.targetValue}s`;
+    return `${ex.targetValue}r`;
+  }
+
+  getBoxingIntervalState(ex, elapsedSec) {
+    if (!ex || !ex.intervals) return null;
+    const work = ex.intervals.work || 20;
+    const rest = ex.intervals.rest || 10;
+    const cycle = work + rest;
+    const pos = elapsedSec % cycle;
+    const isSprint = pos < work;
+    const subRemaining = isSprint ? Math.ceil(work - pos) : Math.ceil(cycle - pos);
+    const label = isSprint ? (ex.intervals.workLabel || 'FAST PUNCHES') : (ex.intervals.restLabel || 'LIGHT FOOTWORK');
+    return { isSprint, subRemaining, label };
+  }
+
   formatPreviousLog(log, ex) {
     if (!log) return '—';
     const unit = (appState && appState.settings && appState.settings.weightUnit) || 'kg';
     const hasWeight = typeof log.weight === 'number' && log.weight > 0;
 
+    if (this.isBoxing(ex)) {
+      const sec = log.duration || log.reps || 0;
+      return this.formatTime(sec);
+    }
     if (ex && ex.type === 'Isometric') {
       const sec = log.duration || log.reps || 0;
       if (hasWeight) {
@@ -177,7 +208,11 @@ export class WorkoutView {
       } else {
         clearInterval(this.activeTimer);
         this.activeTimer = null;
-        sounds.playGoTone();
+        if (this.isBoxing(ex)) {
+          sounds.playBoxingBell();
+        } else {
+          sounds.playGoTone();
+        }
         this.startActiveExercise();
       }
     }, 1000);
@@ -193,9 +228,11 @@ export class WorkoutView {
     this.activeDuration = 0;
     this.isPaused = false;
 
-    if (ex.type === 'Isometric') {
-      this.holdRemainingSeconds = ex.targetValue || 20;
-      this.holdTotalSeconds = ex.targetValue || 20;
+    if (this.isTimed(ex)) {
+      this.holdRemainingSeconds = ex.targetValue || (this.isBoxing(ex) ? 180 : 20);
+      this.holdTotalSeconds = this.holdRemainingSeconds;
+      this.boxing10sWarningPlayed = false;
+      this.lastIntervalIsSprint = ex.intervals ? true : null;
       this.render();
 
       this.activeTimer = setInterval(() => {
@@ -203,15 +240,33 @@ export class WorkoutView {
         this.activeDuration += 0.2;
         this.holdRemainingSeconds = Math.max(0, this.holdTotalSeconds - this.activeDuration);
 
-        if (Math.ceil(this.holdRemainingSeconds) <= 3 && Math.ceil(this.holdRemainingSeconds) > 0) {
-          const sec = Math.ceil(this.holdRemainingSeconds);
-          if (Math.abs(this.holdRemainingSeconds - sec) < 0.2) {
-            sounds.playCountdownTick();
+        if (this.isBoxing(ex)) {
+          if (!this.boxing10sWarningPlayed && this.holdRemainingSeconds <= 10 && this.holdRemainingSeconds > 9) {
+            this.boxing10sWarningPlayed = true;
+            sounds.playBoxingClapper();
+          }
+          if (ex.intervals) {
+            const st = this.getBoxingIntervalState(ex, this.activeDuration);
+            if (st && st.isSprint !== this.lastIntervalIsSprint) {
+              this.lastIntervalIsSprint = st.isSprint;
+              sounds.playIntervalSwitch(st.isSprint);
+            }
+          }
+        } else {
+          if (Math.ceil(this.holdRemainingSeconds) <= 3 && Math.ceil(this.holdRemainingSeconds) > 0) {
+            const sec = Math.ceil(this.holdRemainingSeconds);
+            if (Math.abs(this.holdRemainingSeconds - sec) < 0.2) {
+              sounds.playCountdownTick();
+            }
           }
         }
 
         if (this.holdRemainingSeconds <= 0) {
-          sounds.playSetFinished();
+          if (this.isBoxing(ex)) {
+            sounds.playBoxingBell();
+          } else {
+            sounds.playSetFinished();
+          }
           this.promptSetConfirmation();
         } else {
           this.updateActiveDisplay();
@@ -251,7 +306,7 @@ export class WorkoutView {
     this.phase = 'CONFIRM_SET';
     const ex = this.getCurrentExercise();
 
-    this.confirmedReps = ex.type === 'Isometric' ? Math.round(this.activeDuration) : this.currentRep;
+    this.confirmedReps = this.isTimed(ex) ? Math.round(this.activeDuration) : this.currentRep;
     this.confirmedWeight = this.currentWeight;
 
     this.render();
@@ -416,7 +471,7 @@ export class WorkoutView {
           </div>
 
           <div class="text-center text-xs text-zinc-400">
-            First up: <span class="text-zinc-200 font-semibold">${ex.name}</span> (${ex.targetSets} sets × ${ex.targetValue}${ex.type === 'Isometric' ? 's' : ' reps'}${ex.laterality === 'Unilateral' ? ' / side' : ''})
+            First up: <span class="text-zinc-200 font-semibold">${ex.name}</span> (${this.isBoxing(ex) ? `${this.formatTargetShort(ex)} round` : `${ex.targetSets} sets × ${this.formatTargetShort(ex)}${ex.laterality === 'Unilateral' ? ' / side' : ''}`})
           </div>
         </div>
 
@@ -477,13 +532,15 @@ export class WorkoutView {
         <!-- Center 5-4-3-2-1 (Clickable to pause/resume) -->
         <div class="my-auto flex flex-col items-center justify-center">
           <div class="text-zinc-400 text-xs font-medium tracking-wider uppercase mb-1">
-            Set ${this.currentSet} of ${this.totalSetsForCurrentEx}${this.getSetSideLabel(ex, this.currentSet) ? ` • <span class="text-white font-bold">${this.getSetSideLabel(ex, this.currentSet)}</span>` : ''}
+            ${this.isBoxing(ex)
+              ? `Round ${this.currentExIndex + 1} of ${this.exerciseList.length}`
+              : `Set ${this.currentSet} of ${this.totalSetsForCurrentEx}${this.getSetSideLabel(ex, this.currentSet) ? ` • <span class="text-white font-bold">${this.getSetSideLabel(ex, this.currentSet)}</span>` : ''}`}
           </div>
           <h2 class="text-2xl font-bold text-white mb-2 px-4 tracking-tight">${ex.name}</h2>
           
           <!-- Benchmark & Target -->
           <div class="flex items-center justify-center gap-2 text-xs font-mono text-zinc-400 mb-6 bg-zinc-900/60 border border-zinc-800/80 rounded-xl px-3.5 py-1.5">
-            <span>Target: <strong class="text-zinc-200">${ex.targetValue}${ex.type === 'Isometric' ? 's' : 'r'}</strong></span>
+            <span>Target: <strong class="text-zinc-200">${this.formatTargetShort(ex)}</strong></span>
             <span class="text-zinc-600">•</span>
             <span>Prev: <strong class="text-zinc-200">${prevText}</strong></span>
           </div>
@@ -529,14 +586,19 @@ export class WorkoutView {
     this.container.querySelector('#timer-circle-5s').onclick = toggle5sPause;
 
     this.container.querySelector('#btn-skip-5s').onclick = () => {
-      sounds.playGoTone();
+      if (this.isBoxing(this.getCurrentExercise())) {
+        sounds.playBoxingBell();
+      } else {
+        sounds.playGoTone();
+      }
       this.startActiveExercise();
     };
   }
 
   renderActive() {
     const ex = this.getCurrentExercise();
-    const isIsometric = ex.type === 'Isometric';
+    const isTimed = this.isTimed(ex);
+    const isBoxing = this.isBoxing(ex);
     const prevLog = appState.getLastExerciseLog(ex.id, this.currentSet);
     const prevText = this.formatPreviousLog(prevLog, ex);
 
@@ -550,7 +612,7 @@ export class WorkoutView {
                 ${ex.group}
               </span>
               <span class="text-[11px] font-mono text-zinc-400">
-                Exercise ${this.currentExIndex + 1}/${this.exerciseList.length}
+                ${isBoxing ? 'Round' : 'Exercise'} ${this.currentExIndex + 1}/${this.exerciseList.length}
               </span>
             </div>
             <h1 class="text-xl font-bold tracking-tight text-white mt-1">${ex.name}</h1>
@@ -572,11 +634,13 @@ export class WorkoutView {
         <!-- Center Counter Display -->
         <div class="my-auto flex flex-col items-center justify-center py-2 max-w-md mx-auto w-full">
           <div class="text-zinc-400 text-xs font-medium tracking-wider uppercase mb-2">
-            Set <span class="text-white font-bold">${this.currentSet}</span> of ${this.totalSetsForCurrentEx}${this.getSetSideLabel(ex, this.currentSet) ? ` • <span class="text-white font-bold">${this.getSetSideLabel(ex, this.currentSet)}</span>` : ''}
+            ${isBoxing
+              ? `Round <span class="text-white font-bold">${this.currentExIndex + 1}</span> of ${this.exerciseList.length}`
+              : `Set <span class="text-white font-bold">${this.currentSet}</span> of ${this.totalSetsForCurrentEx}${this.getSetSideLabel(ex, this.currentSet) ? ` • <span class="text-white font-bold">${this.getSetSideLabel(ex, this.currentSet)}</span>` : ''}`}
           </div>
 
-          ${isIsometric ? `
-            <!-- Isometric Hold Timer (Tap to Pause) -->
+          ${isTimed ? `
+            <!-- Timed Hold / Boxing Round Timer (Tap to Pause) -->
             <div id="timer-circle-active" class="relative w-64 h-64 flex flex-col items-center justify-center rounded-full border-2 ${this.isPaused ? 'border-zinc-500 bg-[#202024]' : 'border-zinc-700 bg-[#18181b]'} cursor-pointer active:scale-95 transition shadow-sm">
               <svg class="absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 256 256">
                 <circle cx="128" cy="128" r="114" stroke="#27272a" stroke-width="8" fill="none" />
@@ -584,11 +648,11 @@ export class WorkoutView {
               </svg>
 
               <div class="relative z-10 flex flex-col items-center">
-                <span id="active-hold-digits" class="text-7xl font-mono font-bold text-white tracking-tight">
-                  ${Math.ceil(this.holdRemainingSeconds)}s
+                <span id="active-hold-digits" class="${isBoxing ? 'text-6xl' : 'text-7xl'} font-mono font-bold text-white tracking-tight">
+                  ${isBoxing ? this.formatTime(Math.ceil(this.holdRemainingSeconds)) : `${Math.ceil(this.holdRemainingSeconds)}s`}
                 </span>
                 <span class="text-[11px] uppercase font-mono tracking-widest text-zinc-400 mt-1 text-center px-2">
-                  ${this.isPaused ? 'Paused • Tap to resume' : `Target: ${ex.targetValue}s • Prev: ${prevText}`}
+                  ${this.isPaused ? 'Paused • Tap to resume' : `Target: ${this.formatTargetShort(ex)} • Prev: ${prevText}`}
                 </span>
               </div>
             </div>
@@ -629,19 +693,42 @@ export class WorkoutView {
             </div>
           `}
 
-          <!-- Weight Input Bar (±0.5kg + direct keyboard typing) -->
-          <div class="mt-4 w-full bg-[#18181b] border border-zinc-800 rounded-xl p-3 flex items-center justify-between">
-            <div>
-              <div class="text-xs font-medium uppercase tracking-wider text-zinc-300">Weight (${appState.settings.weightUnit})</div>
-              <div class="text-[11px] text-zinc-500">${ex.weightTrackingEnabled ? 'Added / Dumbbell' : 'Bodyweight'}</div>
-            </div>
+          ${isBoxing && ex.intervals ? (() => {
+            const st = this.getBoxingIntervalState(ex, this.activeDuration);
+            return `
+              <div id="boxing-interval-banner" class="mt-4 w-full rounded-xl px-4 py-3 border ${st.isSprint ? 'bg-white/10 border-white text-white' : 'bg-zinc-900 border-zinc-700 text-zinc-300'} flex items-center justify-between transition-colors">
+                <span id="boxing-interval-label" class="font-mono font-bold text-sm tracking-wider uppercase">${st.isSprint ? '⚡ ' : '🦶 '}${st.label}</span>
+                <span id="boxing-interval-digits" class="font-mono font-bold text-xl">${st.subRemaining}s</span>
+              </div>
+            `;
+          })() : ''}
 
-            <div class="flex items-center gap-1.5">
-              <button id="btn-weight-minus" class="px-2.5 h-9 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-300 font-bold active:scale-95 text-xs font-mono">-0.5</button>
-              <input id="input-weight" type="number" step="0.5" min="0" value="${this.currentWeight}" class="w-20 bg-[#121214] border border-zinc-700 text-center font-mono font-bold text-white text-sm py-1.5 rounded-lg focus:outline-none focus:border-zinc-400" />
-              <button id="btn-weight-plus" class="px-2.5 h-9 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-300 font-bold active:scale-95 text-xs font-mono">+0.5</button>
+          ${isBoxing && ex.combos && ex.combos.length > 0 ? `
+            <div class="mt-3 w-full space-y-1.5">
+              <div class="text-[10px] font-mono uppercase tracking-widest text-zinc-400 text-center">Focus Combos</div>
+              <div class="flex flex-wrap items-center justify-center gap-2">
+                ${ex.combos.map(c => `
+                  <span class="px-3.5 py-2 rounded-xl bg-[#18181b] border border-zinc-700 text-white font-mono font-bold text-sm tracking-wide shadow-sm">${c}</span>
+                `).join('')}
+              </div>
             </div>
-          </div>
+          ` : ''}
+
+          ${!isBoxing ? `
+            <!-- Weight Input Bar (±0.5kg + direct keyboard typing) -->
+            <div class="mt-4 w-full bg-[#18181b] border border-zinc-800 rounded-xl p-3 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-medium uppercase tracking-wider text-zinc-300">Weight (${appState.settings.weightUnit})</div>
+                <div class="text-[11px] text-zinc-500">${ex.weightTrackingEnabled ? 'Added / Dumbbell' : 'Bodyweight'}</div>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <button id="btn-weight-minus" class="px-2.5 h-9 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-300 font-bold active:scale-95 text-xs font-mono">-0.5</button>
+                <input id="input-weight" type="number" step="0.5" min="0" value="${this.currentWeight}" class="w-20 bg-[#121214] border border-zinc-700 text-center font-mono font-bold text-white text-sm py-1.5 rounded-lg focus:outline-none focus:border-zinc-400" />
+                <button id="btn-weight-plus" class="px-2.5 h-9 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-300 font-bold active:scale-95 text-xs font-mono">+0.5</button>
+              </div>
+            </div>
+          ` : ''}
 
           <!-- Form cue reminder -->
           ${ex.cue ? `
@@ -654,7 +741,7 @@ export class WorkoutView {
         <!-- Bottom Action: Finish Set -->
         <div class="pt-2 max-w-md mx-auto w-full">
           <button id="btn-complete-set" class="w-full py-4 rounded-xl bg-white hover:bg-zinc-200 active:scale-98 transition text-black font-bold text-base tracking-wide uppercase">
-            Complete Set
+            ${isBoxing ? 'Complete Round' : 'Complete Set'}
           </button>
         </div>
       </div>
@@ -680,43 +767,49 @@ export class WorkoutView {
     if (timerCircle) timerCircle.onclick = toggleActivePause;
 
     this.container.querySelector('#btn-complete-set').onclick = () => {
-      sounds.playSetFinished();
+      if (isBoxing) {
+        sounds.playBoxingBell();
+      } else {
+        sounds.playSetFinished();
+      }
       this.promptSetConfirmation();
     };
 
     const inputWeight = this.container.querySelector('#input-weight');
-    const updateWeight = (val) => {
-      this.currentWeight = Math.max(0, Math.round(val * 10) / 10);
-      inputWeight.value = this.currentWeight;
-      if (ex.weightTrackingEnabled) {
-        ex.weight = this.currentWeight;
-        appState.saveExercise(ex);
-      }
-    };
-
-    inputWeight.oninput = (e) => {
-      const val = parseFloat(e.target.value);
-      if (!isNaN(val)) {
+    if (inputWeight) {
+      const updateWeight = (val) => {
         this.currentWeight = Math.max(0, Math.round(val * 10) / 10);
+        inputWeight.value = this.currentWeight;
         if (ex.weightTrackingEnabled) {
           ex.weight = this.currentWeight;
           appState.saveExercise(ex);
         }
-      }
-    };
-    inputWeight.onchange = (e) => {
-      const val = parseFloat(e.target.value) || 0;
-      updateWeight(val);
-    };
+      };
 
-    this.container.querySelector('#btn-weight-minus').onclick = () => {
-      updateWeight(this.currentWeight - 0.5);
-    };
-    this.container.querySelector('#btn-weight-plus').onclick = () => {
-      updateWeight(this.currentWeight + 0.5);
-    };
+      inputWeight.oninput = (e) => {
+        const val = parseFloat(e.target.value);
+        if (!isNaN(val)) {
+          this.currentWeight = Math.max(0, Math.round(val * 10) / 10);
+          if (ex.weightTrackingEnabled) {
+            ex.weight = this.currentWeight;
+            appState.saveExercise(ex);
+          }
+        }
+      };
+      inputWeight.onchange = (e) => {
+        const val = parseFloat(e.target.value) || 0;
+        updateWeight(val);
+      };
 
-    if (!isIsometric) {
+      this.container.querySelector('#btn-weight-minus').onclick = () => {
+        updateWeight(this.currentWeight - 0.5);
+      };
+      this.container.querySelector('#btn-weight-plus').onclick = () => {
+        updateWeight(this.currentWeight + 0.5);
+      };
+    }
+
+    if (!isTimed) {
       this.container.querySelector('#btn-rep-minus').onclick = () => {
         this.currentRep = Math.max(0, this.currentRep - 1);
         const el = this.container.querySelector('#active-rep-count');
@@ -734,14 +827,29 @@ export class WorkoutView {
     const ex = this.getCurrentExercise();
     const circumference = 716.28;
 
-    if (ex.type === 'Isometric') {
+    if (this.isTimed(ex)) {
       const el = this.container.querySelector('#active-hold-digits');
-      if (el) el.innerText = `${Math.ceil(this.holdRemainingSeconds)}s`;
+      if (el) {
+        const rem = Math.ceil(this.holdRemainingSeconds);
+        el.innerText = this.isBoxing(ex) ? this.formatTime(rem) : `${rem}s`;
+      }
 
       const svgCircle = this.container.querySelector('#hold-progress-svg');
       if (svgCircle && this.holdTotalSeconds > 0) {
         const pct = Math.max(0, this.holdRemainingSeconds / this.holdTotalSeconds);
         svgCircle.style.strokeDashoffset = `${(1 - pct) * circumference}`;
+      }
+
+      if (this.isBoxing(ex) && ex.intervals) {
+        const st = this.getBoxingIntervalState(ex, this.activeDuration);
+        const banner = this.container.querySelector('#boxing-interval-banner');
+        const lbl = this.container.querySelector('#boxing-interval-label');
+        const dig = this.container.querySelector('#boxing-interval-digits');
+        if (banner && lbl && dig && st) {
+          banner.className = `mt-4 w-full rounded-xl px-4 py-3 border ${st.isSprint ? 'bg-white/10 border-white text-white' : 'bg-zinc-900 border-zinc-700 text-zinc-300'} flex items-center justify-between transition-colors`;
+          lbl.innerText = `${st.isSprint ? '⚡ ' : '🦶 '}${st.label}`;
+          dig.innerText = `${st.subRemaining}s`;
+        }
       }
     } else {
       const repEl = this.container.querySelector('#active-rep-count');
@@ -763,7 +871,9 @@ export class WorkoutView {
   // --- CONFIRM SET DIALOG ---
   renderConfirmSet() {
     const ex = this.getCurrentExercise();
-    const isIsometric = ex.type === 'Isometric';
+    const isTimed = this.isTimed(ex);
+    const isBoxing = this.isBoxing(ex);
+    const isLastSetOfWorkout = (this.currentExIndex >= this.exerciseList.length - 1) && (this.currentSet >= this.totalSetsForCurrentEx);
     const prevLog = appState.getLastExerciseLog(ex.id, this.currentSet);
     const prevText = this.formatPreviousLog(prevLog, ex);
 
@@ -773,21 +883,25 @@ export class WorkoutView {
         <div class="flex items-center justify-between border-b border-zinc-800/80 pb-3">
           <span class="text-[11px] uppercase font-mono tracking-widest text-zinc-400">Confirm Results</span>
           <button id="btn-cancel-confirm" class="text-xs font-mono text-zinc-400 hover:text-white py-1 px-3 bg-zinc-800 border border-zinc-700 rounded-lg">
-            Resume Set
+            ${isBoxing ? 'Resume Round' : 'Resume Set'}
           </button>
         </div>
 
         <!-- Center Confirm Card -->
         <div class="my-auto max-w-sm mx-auto w-full space-y-6">
           <div class="text-center">
-            <span class="text-xs font-mono uppercase tracking-wider text-zinc-400">Set ${this.currentSet} of ${this.totalSetsForCurrentEx}${this.getSetSideLabel(ex, this.currentSet) ? ` (${this.getSetSideLabel(ex, this.currentSet)})` : ''} Completed</span>
+            <span class="text-xs font-mono uppercase tracking-wider text-zinc-400">
+              ${isBoxing
+                ? `Round ${this.currentExIndex + 1} of ${this.exerciseList.length} Completed`
+                : `Set ${this.currentSet} of ${this.totalSetsForCurrentEx}${this.getSetSideLabel(ex, this.currentSet) ? ` (${this.getSetSideLabel(ex, this.currentSet)})` : ''} Completed`}
+            </span>
             <h2 class="text-2xl font-bold text-white mt-1">${ex.name}</h2>
           </div>
 
           <!-- Reps / Hold Seconds Confirm with direct keyboard typing and - / + -->
           <div class="bg-[#18181b] border border-zinc-800 rounded-2xl p-5 text-center space-y-3">
             <div class="text-xs font-mono uppercase tracking-wider text-zinc-400">
-              ${isIsometric ? 'Hold Duration (seconds)' : 'Completed Reps'}
+              ${isBoxing ? 'Round Duration (seconds)' : (isTimed ? 'Hold Duration (seconds)' : 'Completed Reps')}
             </div>
 
             <div class="flex items-center justify-center gap-3">
@@ -797,7 +911,7 @@ export class WorkoutView {
               <div class="w-32 text-center">
                 <input id="input-confirm-reps" type="number" min="0" value="${this.confirmedReps}" class="w-24 bg-transparent text-center text-5xl font-mono font-bold text-white tracking-tight border-b border-zinc-700 focus:outline-none focus:border-zinc-400 pb-0.5" />
                 <span class="block text-xs font-mono text-zinc-400 mt-2">
-                  Target: ${ex.targetValue}${isIsometric ? 's' : 'r'} • Prev: ${prevText}
+                  Target: ${this.formatTargetShort(ex)} • Prev: ${prevText}
                 </span>
               </div>
               <button id="btn-confirm-plus" class="w-12 h-12 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white text-2xl font-bold active:scale-95 transition">
@@ -806,25 +920,27 @@ export class WorkoutView {
             </div>
           </div>
 
-          <!-- Weight Confirm with ±0.5kg and direct keyboard typing -->
-          <div class="bg-[#18181b] border border-zinc-800 rounded-2xl p-4 flex items-center justify-between">
-            <div>
-              <div class="text-xs font-medium text-zinc-300 uppercase tracking-wider">Weight Used</div>
-              <div class="text-[11px] text-zinc-500">${appState.settings.weightUnit}</div>
-            </div>
+          ${!isBoxing ? `
+            <!-- Weight Confirm with ±0.5kg and direct keyboard typing -->
+            <div class="bg-[#18181b] border border-zinc-800 rounded-2xl p-4 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-medium text-zinc-300 uppercase tracking-wider">Weight Used</div>
+                <div class="text-[11px] text-zinc-500">${appState.settings.weightUnit}</div>
+              </div>
 
-            <div class="flex items-center gap-1.5">
-              <button id="btn-confirm-weight-minus" class="px-2.5 h-9 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-300 font-bold text-xs font-mono active:scale-95">-0.5</button>
-              <input id="input-confirm-weight" type="number" step="0.5" min="0" value="${this.confirmedWeight}" class="w-20 bg-[#121214] border border-zinc-700 text-center font-mono font-bold text-white text-sm py-1.5 rounded-lg focus:outline-none focus:border-zinc-400" />
-              <button id="btn-confirm-weight-plus" class="px-2.5 h-9 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-300 font-bold text-xs font-mono active:scale-95">+0.5</button>
+              <div class="flex items-center gap-1.5">
+                <button id="btn-confirm-weight-minus" class="px-2.5 h-9 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-300 font-bold text-xs font-mono active:scale-95">-0.5</button>
+                <input id="input-confirm-weight" type="number" step="0.5" min="0" value="${this.confirmedWeight}" class="w-20 bg-[#121214] border border-zinc-700 text-center font-mono font-bold text-white text-sm py-1.5 rounded-lg focus:outline-none focus:border-zinc-400" />
+                <button id="btn-confirm-weight-plus" class="px-2.5 h-9 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-300 font-bold text-xs font-mono active:scale-95">+0.5</button>
+              </div>
             </div>
-          </div>
+          ` : ''}
         </div>
 
         <!-- Action Button -->
         <div class="pt-4 max-w-sm mx-auto w-full">
           <button id="btn-confirm-save" class="w-full py-4 rounded-xl bg-white hover:bg-zinc-200 active:scale-98 transition text-black font-bold text-base tracking-wide uppercase">
-            Confirm & Start Rest (${ex.restInterval || 60}s)
+            ${isLastSetOfWorkout ? 'Confirm & Finish Workout' : `Confirm & Start Rest (${ex.restInterval || 60}s)`}
           </button>
         </div>
       </div>
@@ -853,26 +969,28 @@ export class WorkoutView {
     };
 
     const inputWeight = this.container.querySelector('#input-confirm-weight');
-    const updateConfirmWeight = (val) => {
-      this.confirmedWeight = Math.max(0, Math.round(val * 10) / 10);
-      inputWeight.value = this.confirmedWeight;
-    };
-    inputWeight.oninput = (e) => {
-      const val = parseFloat(e.target.value);
-      if (!isNaN(val)) {
+    if (inputWeight) {
+      const updateConfirmWeight = (val) => {
         this.confirmedWeight = Math.max(0, Math.round(val * 10) / 10);
-      }
-    };
-    inputWeight.onchange = (e) => {
-      const val = parseFloat(e.target.value) || 0;
-      updateConfirmWeight(val);
-    };
-    this.container.querySelector('#btn-confirm-weight-minus').onclick = () => {
-      updateConfirmWeight(this.confirmedWeight - 0.5);
-    };
-    this.container.querySelector('#btn-confirm-weight-plus').onclick = () => {
-      updateConfirmWeight(this.confirmedWeight + 0.5);
-    };
+        inputWeight.value = this.confirmedWeight;
+      };
+      inputWeight.oninput = (e) => {
+        const val = parseFloat(e.target.value);
+        if (!isNaN(val)) {
+          this.confirmedWeight = Math.max(0, Math.round(val * 10) / 10);
+        }
+      };
+      inputWeight.onchange = (e) => {
+        const val = parseFloat(e.target.value) || 0;
+        updateConfirmWeight(val);
+      };
+      this.container.querySelector('#btn-confirm-weight-minus').onclick = () => {
+        updateConfirmWeight(this.confirmedWeight - 0.5);
+      };
+      this.container.querySelector('#btn-confirm-weight-plus').onclick = () => {
+        updateConfirmWeight(this.confirmedWeight + 0.5);
+      };
+    }
 
     this.container.querySelector('#btn-cancel-confirm').onclick = () => {
       this.phase = 'ACTIVE';
@@ -936,13 +1054,13 @@ export class WorkoutView {
           <!-- Up Next card -->
           <div class="mt-8 bg-[#18181b] border border-zinc-800 rounded-2xl p-4 w-full max-w-sm text-left">
             <div class="text-[10px] font-mono uppercase tracking-wider text-zinc-400">
-              ${isNewExercise ? 'Next Exercise' : 'Next Set'}
+              ${this.isBoxing(nextEx) ? 'Next Round' : (isNewExercise ? 'Next Exercise' : 'Next Set')}
             </div>
             <div class="text-base font-bold text-white mt-1">${nextEx.name}</div>
             <div class="text-xs text-zinc-400 mt-1 font-mono flex flex-wrap gap-x-2 gap-y-0.5">
-              <span>Set ${this.currentSet} of ${this.totalSetsForCurrentEx}${this.getSetSideLabel(nextEx, this.currentSet) ? ` (${this.getSetSideLabel(nextEx, this.currentSet)})` : ''}</span>
+              <span>${this.isBoxing(nextEx) ? `Round ${this.currentExIndex + 1} of ${this.exerciseList.length}` : `Set ${this.currentSet} of ${this.totalSetsForCurrentEx}${this.getSetSideLabel(nextEx, this.currentSet) ? ` (${this.getSetSideLabel(nextEx, this.currentSet)})` : ''}`}</span>
               <span>•</span>
-              <span>Target: ${nextEx.targetValue}${nextEx.type === 'Isometric' ? 's' : ' reps'}</span>
+              <span>Target: ${this.formatTargetShort(nextEx)}</span>
               ${nextEx.weightTrackingEnabled && nextEx.weight > 0 ? `<span>•</span><span>${nextEx.weight} ${appState.settings.weightUnit}</span>` : ''}
             </div>
             <div class="mt-2.5 pt-2 border-t border-zinc-800/80 flex items-center justify-between text-xs font-mono">
@@ -1087,7 +1205,7 @@ export class WorkoutView {
                     </div>
                     <h3 class="text-base font-bold text-white mt-0.5">${ex.name}</h3>
                     <div class="text-xs text-zinc-400 font-mono mt-0.5">
-                      Target: ${ex.targetSets} sets × ${ex.targetValue}${ex.type === 'Isometric' ? 's' : ' reps'}${ex.laterality === 'Unilateral' ? ' / side' : ''} (${this.getTotalSets(ex)} sets)
+                      ${this.isBoxing(ex) ? `Round: ${this.formatTargetShort(ex)}` : `Target: ${ex.targetSets} sets × ${this.formatTargetShort(ex)}${ex.laterality === 'Unilateral' ? ' / side' : ''} (${this.getTotalSets(ex)} sets)`}
                       ${ex.weightTrackingEnabled && ex.weight > 0 ? `• ${ex.weight}kg` : ''}
                       • ${ex.restInterval}s rest
                     </div>
@@ -1106,7 +1224,7 @@ export class WorkoutView {
                   <div class="grid grid-cols-12 gap-1 px-2.5 pb-1 text-[10px] font-mono uppercase text-zinc-500 font-semibold border-b border-zinc-800/80">
                     <span class="col-span-2">SET</span>
                     <span class="col-span-3">PREVIOUS</span>
-                    <span class="col-span-4 text-center">${ex.type === 'Isometric' ? 'HOLD (S)' : 'REPS'}</span>
+                    <span class="col-span-4 text-center">${this.isTimed(ex) ? 'TIME (S)' : 'REPS'}</span>
                     <span class="col-span-3 text-right">WEIGHT (${(appState.settings.weightUnit || 'kg').toUpperCase()})</span>
                   </div>
 
@@ -1159,7 +1277,7 @@ export class WorkoutView {
                             ${prevText}
                           </div>
                           <div class="col-span-7 text-right text-zinc-300 pr-1">
-                            Active${sideLabel ? ` (${sideLabel})` : ` (Target: ${ex.targetValue}${ex.type === 'Isometric' ? 's' : 'r'})`}
+                            Active${sideLabel ? ` (${sideLabel})` : ` (Target: ${this.formatTargetShort(ex)})`}
                           </div>
                         </div>
                       `;
@@ -1168,7 +1286,7 @@ export class WorkoutView {
                         <div class="grid grid-cols-12 gap-1 items-center p-2 rounded-xl border border-dashed border-zinc-800 text-zinc-500 text-xs font-mono">
                           <div class="col-span-2">#${setNum}${sideShort}</div>
                           <div class="col-span-3 truncate">${prevText}</div>
-                          <div class="col-span-7 text-right pr-1">Upcoming${sideLabel ? ` (${sideLabel})` : ` (${ex.targetValue}${ex.type === 'Isometric' ? 's' : 'r'})`}</div>
+                          <div class="col-span-7 text-right pr-1">Upcoming${sideLabel ? ` (${sideLabel})` : ` (${this.formatTargetShort(ex)})`}</div>
                         </div>
                       `;
                     }
@@ -1368,7 +1486,8 @@ export class WorkoutView {
             </div>
           ` : this.completedSets.map((s, idx) => {
             const ex = appState.getExercise(s.exerciseId) || { weightTrackingEnabled: (s.weight > 0), type: 'Reps' };
-            const isIsometric = ex.type === 'Isometric';
+            const isTimed = this.isTimed(ex);
+            const isBoxing = this.isBoxing(ex);
             const sideLabel = s.side || (ex.laterality === 'Unilateral' ? this.getSetSideLabel(ex, s.setIndex) : '');
 
             return `
@@ -1379,7 +1498,7 @@ export class WorkoutView {
                     <span class="text-xs font-bold text-white truncate">${s.exerciseName}</span>
                   </div>
                   <div class="text-[11px] font-mono text-zinc-400 mt-0.5">
-                    Set ${s.setIndex}${sideLabel ? ` • ${sideLabel}` : ''} ${isIsometric ? '• Hold' : '• Reps'}
+                    ${isBoxing ? 'Round (s)' : `Set ${s.setIndex}${sideLabel ? ` • ${sideLabel}` : ''} ${isTimed ? '• Hold' : '• Reps'}`}
                   </div>
                 </div>
 
@@ -1569,7 +1688,7 @@ export class WorkoutView {
             <button class="btn-pick-add-exercise w-full text-left p-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800/80 hover:border-zinc-700 active:scale-98 transition flex items-center justify-between" data-ex-id="${ex.id}">
               <div>
                 <div class="text-xs font-semibold text-white">${ex.name}</div>
-                <div class="text-[10px] font-mono text-zinc-400">${ex.group} • Target: ${ex.targetValue}${ex.type === 'Isometric' ? 's' : 'r'}</div>
+                <div class="text-[10px] font-mono text-zinc-400">${ex.group} • Target: ${this.formatTargetShort(ex)}</div>
               </div>
               <span class="text-xs text-zinc-400 font-mono">+ Add</span>
             </button>
@@ -1598,7 +1717,7 @@ export class WorkoutView {
             setIndex: setIndex,
             reps: ex.targetValue || 10,
             weight: ex.weight || 0,
-            duration: ex.type === 'Isometric' ? (ex.targetValue || 30) : 0,
+            duration: this.isTimed(ex) ? (ex.targetValue || 30) : 0,
             side: sideLabel || null
           });
         }

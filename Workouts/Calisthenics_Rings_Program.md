@@ -1,12 +1,12 @@
 # Calisthenics & Rings Workout Program
 
-## Schedule (4-Day Split)
+## Schedule (4 Strength Days + 1 Boxing Day)
 - **Mon**: Workout A (Upper - Push/Pull & Delts)
 - **Tue**: Workout B (Lower - Posterior Chain & Core)
-- **Wed**: Rest / Active walk
+- **Wed**: Boxing Day (Shadowboxing & Conditioning — *can swap with Sat*)
 - **Thu**: Workout C (Upper - Vertical Focus & Arms)
 - **Fri**: Workout D (Lower - Quads, Glutes & Compression)
-- **Sat/Sun**: Rest
+- **Sat/Sun**: Rest / Active walk
 
 ---
 
@@ -82,6 +82,26 @@
 | **DB Walking Lunges** | 3 | 12 total | 60s | Upright posture, controlled steps. |
 | **Dip Bar Tuck L-Sit Hold** | 4 | 10–15s | 60s | Depress shoulders down, knees tucked at 90 degrees. |
 | **Plank with Posterior Pelvic Tilt** | 3 | 45s | 45s | Squeeze glutes hard and tuck tailbone under. |
+
+---
+
+## Boxing Day: Shadowboxing & Conditioning (No Equipment)
+
+### Warm-Up (3 mins)
+- Jumping jacks or light bounce in place: 60s
+- Arm circles & torso twists: 45s
+- Stance bounce & guard check (hands on cheekbones, elbows tucked): 45s
+
+### Workout (4–5 Rounds $\times$ 3 Mins Work / 1 Min Rest)
+| Round | Focus | Duration | Rest | Key Cue |
+| :--- | :--- | :--- | :--- | :--- |
+| **Round 1** | **Footwork & Single Jabs** | 3 mins | 1 min | Stay on balls of feet; move all directions without crossing feet. Snap jab (1) and 1-2. |
+| **Round 2** | **Core Combinations** | 3 mins | 1 min | Cycle **1-2**, **1-1-2**, and **1-2-3** (Jab-Cross-Hook). Pivot back foot and rotate hips. |
+| **Round 3** | **Defense & Angles** | 3 mins | 1 min | Throw 2–3 punches, then **slip** left/right or **roll** under a punch, then pivot out. |
+| **Round 4** | **Speed Burnout** | 3 mins | 1 min | Alternate **20s fast straight punches** with **10s light footwork** for the full round. |
+| **Round 5** *(Optional)* | **Freestyle** | 3 mins | — | Combine footwork, defense, and combos at your own pace. |
+
+*Form check: Never lock elbows to 100% when punching the air (stop at ~95% to protect elbow tendons) and always return hands straight back to your chin.*
 
 ---
 

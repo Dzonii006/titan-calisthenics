@@ -118,7 +118,7 @@ public class MainActivity extends Activity {
                 PackageInfo pInfo = activity.getPackageManager().getPackageInfo(activity.getPackageName(), 0);
                 return pInfo.versionName;
             } catch (Exception e) {
-                return "1.4.2";
+                return "1.5.0";
             }
         }
 
@@ -128,7 +128,7 @@ public class MainActivity extends Activity {
                 PackageInfo pInfo = activity.getPackageManager().getPackageInfo(activity.getPackageName(), 0);
                 return pInfo.versionCode;
             } catch (Exception e) {
-                return 11;
+                return 12;
             }
         }
 
