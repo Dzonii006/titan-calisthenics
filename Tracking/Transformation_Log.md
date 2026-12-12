@@ -26,10 +26,10 @@
 
 | Movement | Baseline | 4-Week Target | 8-Week Target | 12-Week Target | Current PR |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Ring Support Hold** | 0s | 3 $\times$ 15s | 3 $\times$ 30s | 3 $\times$ 45s (Rings Turned Out) | |
+| **Ring Support Hold** | 0s | 3 $\times$ 15s | 3 $\times$ 30s | 3 $\times$ 45s (Rings Turned Out) | 3 $\times$ 20s (lagano) |
 | **Foot-Assisted Ring Pull-ups** | | 8 clean reps | 5s Negatives $\times$ 5 | First Strict Pull-up | |
 | **Ring Dips (Foot-assisted / BW)** | | 8 clean reps | 12 clean reps | Full BW Ring Dips (3 $\times$ 8) | |
 | **Ring Inverted Rows** | | 10 reps (flat) | 10 reps (feet elevated) | Ring Archer Rows | |
-| **Ring Push-ups** | | 8 reps | 12 reps (RTO) | Archer / Elevated | |
+| **Ring Push-ups** | | 8 reps | 12 reps (RTO) | Archer / Elevated | 3 $\times$ 8 Wide (lagano) |
 | **Dip Bar L-Sit Hold** | | 10s Tuck | 20s Tuck | 15s Full L-Sit | |
 | **Handstand** | 0s | 30s Chest-to-Wall | 10s Toe Taps / Floats | 5–10s Freestanding Hold | |

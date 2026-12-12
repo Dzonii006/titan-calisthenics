@@ -21,9 +21,9 @@
 ### Workout
 | Exercise | Sets | Reps | Rest | Key Cue |
 | :--- | :--- | :--- | :--- | :--- |
-| **Gymnastic Ring Support Hold** | 3 | 15–20s | 60s | Elbows fully locked, rings turned slightly outward. |
+| **Gymnastic Ring Support Hold** | 3 | 25–30s | 60s | Elbows fully locked, **Rings Turned Out (RTO)** — palms facing fully forward. |
 | **Ring Inverted Rows** | 3 | 8–12 | 90s | Body in straight plank, pull chest to rings, 1s pause at top. |
-| **Ring Push-ups** | 3 | 8–12 | 90s | Turn rings outward at top of lockout. |
+| **Feet-Elevated Ring Push-ups (RTO)** | 3 | 8–12 | 90s | Feet on chair/couch, rings low; turn rings outward (RTO) for 1s at top of every rep. |
 | **Ring Dips (Foot-Assisted or Bodyweight)** | 3 | 6–10 | 90s | Set rings at hip height; use light toe touch on floor for safety and clean lockout. |
 | **DB Lateral Raises** | 4 | 12–15 | 60s | Strict, lead with elbows, 1s pause at shoulder height. |
 | **DB Hammer Curls** | 3 | 10–12 | 60s | Neutral grip (palms facing each other), controlled lower. |
@@ -59,9 +59,9 @@
 | Exercise | Sets | Reps | Rest | Key Cue |
 | :--- | :--- | :--- | :--- | :--- |
 | **Foot-Assisted Ring Pull-ups / Chin-ups** | 4 | 5–8 | 90s–2 mins | Rings at chest/head height, feet on floor. Pull chest to rings; use legs only as needed (or 5s slow negative). |
-| **Ring Dips** (or Bar Dips) | 3 | 6–8 | 90s | Keep rings tight to ribs on descent; lock out at top. |
+| **Ring Dips** | 3 | 8–10 | 90s | Full depth, keep rings tight to ribs; 1s RTO lockout pause at top. |
 | **Pike Push-ups** | 3 | 8–10 | 90s | Hips high in inverted V; head lowers forward like a triangle. |
-| **Ring Archer or Wide Push-ups** | 3 | 8–10 | 90s | Controlled descent; flare lats. |
+| **Ring Archer Push-ups** | 3 | 6–8 / strana | 90s | Jedna ruka gura, druga se pruža ravno u stranu (karike nisko); kontrolisan spust. |
 | **DB Rear Delt Flyes** | 3 | 12–15 | 60s | Bent over, pull with back of shoulders, no torso swinging. |
 | **Ring Triceps Extensions** | 3 | 10–12 | 60s | Body angled, keep elbows pinned high, press through palms. |
 

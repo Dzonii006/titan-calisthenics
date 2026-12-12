@@ -15,12 +15,12 @@ export const DEFAULT_EXERCISES = [
     group: "Upper Body",
     laterality: "Bilateral",
     targetSets: 3,
-    targetValue: 20, // seconds
+    targetValue: 30, // seconds (25-30s)
     restInterval: 60,
     repDuration: null,
     weightTrackingEnabled: false,
     weight: 0,
-    cue: "Elbows fully locked, rings turned slightly outward (RTO), shoulders depressed."
+    cue: "Elbows fully locked, Rings Turned Out (RTO) — palms facing fully forward."
   },
   {
     id: 2,
@@ -38,7 +38,7 @@ export const DEFAULT_EXERCISES = [
   },
   {
     id: 3,
-    name: "Ring Push-ups",
+    name: "Feet-Elevated Ring Push-ups (RTO)",
     type: "Dynamic",
     group: "Upper Body",
     laterality: "Bilateral",
@@ -48,7 +48,7 @@ export const DEFAULT_EXERCISES = [
     repDuration: 3.5,
     weightTrackingEnabled: true,
     weight: 0,
-    cue: "Turn rings outward at top of lockout. Core braced, full range of motion."
+    cue: "Feet on chair/couch, rings low; turn rings outward (RTO) for 1s at top of every rep."
   },
   {
     id: 4,
@@ -113,12 +113,12 @@ export const DEFAULT_EXERCISES = [
     group: "Upper Body",
     laterality: "Bilateral",
     targetSets: 3,
-    targetValue: 6,
+    targetValue: 8,
     restInterval: 90,
     repDuration: 4.0,
     weightTrackingEnabled: true,
     weight: 0,
-    cue: "Stabilize rings close to body, turn rings outward at top lockout."
+    cue: "Full depth, keep rings tight to ribs; 1s RTO lockout pause at top."
   },
   {
     id: 9,
@@ -136,17 +136,17 @@ export const DEFAULT_EXERCISES = [
   },
   {
     id: 10,
-    name: "Ring Archer / Wide Push-ups",
+    name: "Ring Archer Push-ups",
     type: "Dynamic",
     group: "Upper Body",
-    laterality: "Bilateral",
+    laterality: "Unilateral",
     targetSets: 3,
-    targetValue: 8,
+    targetValue: 6,
     restInterval: 90,
     repDuration: 4.0,
     weightTrackingEnabled: false,
     weight: 0,
-    cue: "Straight working arm descends with ring turned out; straight opposing arm."
+    cue: "One arm presses while the other extends straight to the side (rings low); controlled descent."
   },
   {
     id: 11,

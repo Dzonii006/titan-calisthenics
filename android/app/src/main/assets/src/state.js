@@ -63,6 +63,32 @@ class AppState {
           ex7.restInterval = 90;
           stateUpdated = true;
         }
+        const ex1 = this.exercises.find(e => e.id === 1);
+        if (ex1 && ex1.targetValue === 20 && ex1.cue && ex1.cue.includes("slightly outward")) {
+          ex1.targetValue = 30;
+          ex1.cue = "Elbows fully locked, Rings Turned Out (RTO) — palms facing fully forward.";
+          stateUpdated = true;
+        }
+        const ex3 = this.exercises.find(e => e.id === 3);
+        if (ex3 && ex3.name === "Ring Push-ups") {
+          ex3.name = "Feet-Elevated Ring Push-ups (RTO)";
+          ex3.cue = "Feet on chair/couch, rings low; turn rings outward (RTO) for 1s at top of every rep.";
+          stateUpdated = true;
+        }
+        const ex8 = this.exercises.find(e => e.id === 8);
+        if (ex8 && ex8.targetValue === 6 && ex8.cue && ex8.cue.includes("Stabilize rings")) {
+          ex8.targetValue = 8;
+          ex8.cue = "Full depth, keep rings tight to ribs; 1s RTO lockout pause at top.";
+          stateUpdated = true;
+        }
+        const ex10 = this.exercises.find(e => e.id === 10);
+        if (ex10 && ex10.name === "Ring Archer / Wide Push-ups") {
+          ex10.name = "Ring Archer Push-ups";
+          ex10.laterality = "Unilateral";
+          ex10.targetValue = 6;
+          ex10.cue = "One arm presses while the other extends straight to the side (rings low); controlled descent.";
+          stateUpdated = true;
+        }
 
         if (stateUpdated) {
           this.save();
