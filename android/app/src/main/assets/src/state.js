@@ -82,11 +82,11 @@ class AppState {
           stateUpdated = true;
         }
         const ex10 = this.exercises.find(e => e.id === 10);
-        if (ex10 && ex10.name === "Ring Archer / Wide Push-ups") {
-          ex10.name = "Ring Archer Push-ups";
+        if (ex10 && (ex10.name === "Ring Archer / Wide Push-ups" || ex10.name === "Ring Archer Push-ups")) {
+          ex10.name = "Incline Ring Archer Push-ups";
           ex10.laterality = "Unilateral";
           ex10.targetValue = 6;
-          ex10.cue = "One arm presses while the other extends straight to the side (rings low); controlled descent.";
+          ex10.cue = "Rings raised to waist/hip height; one arm presses while the other extends to the side. Lower straps as you get stronger.";
           stateUpdated = true;
         }
 

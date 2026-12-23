@@ -312,6 +312,14 @@ export class WorkoutView {
     this.render();
   }
 
+  getNextRestDuration(ex) {
+    if (!ex) return 60;
+    if (ex.laterality === 'Unilateral' && this.currentSet < this.totalSetsForCurrentEx && (this.currentSet % 2 === 1)) {
+      return 15;
+    }
+    return ex.restInterval || 60;
+  }
+
   confirmAndFinishSet() {
     const ex = this.getCurrentExercise();
     const weightToLog = this.confirmedWeight || 0;
@@ -337,8 +345,9 @@ export class WorkoutView {
     }
 
     if (this.currentSet < this.totalSetsForCurrentEx) {
+      const restSec = this.getNextRestDuration(ex);
       this.currentSet++;
-      this.startRestTimer(ex.restInterval || 60);
+      this.startRestTimer(restSec);
     } else {
       if (this.currentExIndex < this.exerciseList.length - 1) {
         this.currentExIndex++;
@@ -940,7 +949,11 @@ export class WorkoutView {
         <!-- Action Button -->
         <div class="pt-4 max-w-sm mx-auto w-full">
           <button id="btn-confirm-save" class="w-full py-4 rounded-xl bg-white hover:bg-zinc-200 active:scale-98 transition text-black font-bold text-base tracking-wide uppercase">
-            ${isLastSetOfWorkout ? 'Confirm & Finish Workout' : `Confirm & Start Rest (${ex.restInterval || 60}s)`}
+            ${isLastSetOfWorkout
+              ? 'Confirm & Finish Workout'
+              : (ex.laterality === 'Unilateral' && this.currentSet < this.totalSetsForCurrentEx && this.currentSet % 2 === 1
+                ? 'Confirm & Switch Sides (15s)'
+                : `Confirm & Start Rest (${this.getNextRestDuration(ex)}s)`)}
           </button>
         </div>
       </div>
@@ -1006,6 +1019,7 @@ export class WorkoutView {
   renderRest() {
     const nextEx = this.getCurrentExercise();
     const isNewExercise = this.currentSet === 1;
+    const isSideSwitch = !isNewExercise && nextEx.laterality === 'Unilateral' && (this.currentSet % 2 === 0);
     const prevLog = appState.getLastExerciseLog(nextEx.id, this.currentSet);
     const prevLogText = this.formatPreviousLog(prevLog, nextEx);
 
@@ -1013,7 +1027,7 @@ export class WorkoutView {
       <div class="flex flex-col h-full bg-[#121214] text-zinc-100 p-6 justify-between select-none">
         <!-- Top bar with Pause & Quit -->
         <div class="flex items-center justify-between border-b border-zinc-800/80 pb-3">
-          <span class="text-[11px] uppercase font-mono tracking-widest text-zinc-400">Rest Period</span>
+          <span class="text-[11px] uppercase font-mono tracking-widest text-zinc-400">${isSideSwitch ? 'Switch Sides' : 'Rest Period'}</span>
           <div class="flex items-center gap-2">
             <button id="btn-workout-overview" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 text-xs font-mono active:scale-95 transition">
               <svg class="w-3.5 h-3.5 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">

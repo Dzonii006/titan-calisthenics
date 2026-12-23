@@ -61,7 +61,7 @@
 | **Foot-Assisted Ring Pull-ups / Chin-ups** | 4 | 5–8 | 90s–2 mins | Rings at chest/head height, feet on floor. Pull chest to rings; use legs only as needed (or 5s slow negative). |
 | **Ring Dips** | 3 | 8–10 | 90s | Full depth, keep rings tight to ribs; 1s RTO lockout pause at top. |
 | **Pike Push-ups** | 3 | 8–10 | 90s | Hips high in inverted V; head lowers forward like a triangle. |
-| **Ring Archer Push-ups** | 3 | 6–8 / strana | 90s | Jedna ruka gura, druga se pruža ravno u stranu (karike nisko); kontrolisan spust. |
+| **Incline Ring Archer Push-ups** | 3 | 6–8 / strana | 90s | Karike podignute na visinu struka/kuka; jedna ruka gura, druga se pruža u stranu. Spuštaj kaiševe kako jačaš. |
 | **DB Rear Delt Flyes** | 3 | 12–15 | 60s | Bent over, pull with back of shoulders, no torso swinging. |
 | **Ring Triceps Extensions** | 3 | 10–12 | 60s | Body angled, keep elbows pinned high, press through palms. |
 
@@ -111,3 +111,4 @@
 - **Dips**: Toe/Foot-Assisted Ring Dips $\leftarrow$ Dip Bar $\rightarrow$ Full Bodyweight Ring Dips.
 - **Pull-ups**: Foot-Assisted Ring Pull-ups $\leftarrow$ 5s Slow Negatives $\rightarrow$ Strict Bodyweight Pull-ups.
 - **Progression Rule**: When you can hit the top rep count across all sets, increase reps, angle difficulty, or DB weight.
+- **Unilateral Rest Rule**: On single-leg/arm exercises, do Left $\rightarrow$ Right (0–20s breather between sides if needed), then take the full rest time.

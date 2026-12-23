@@ -136,7 +136,7 @@ export const DEFAULT_EXERCISES = [
   },
   {
     id: 10,
-    name: "Ring Archer Push-ups",
+    name: "Incline Ring Archer Push-ups",
     type: "Dynamic",
     group: "Upper Body",
     laterality: "Unilateral",
@@ -146,7 +146,7 @@ export const DEFAULT_EXERCISES = [
     repDuration: 4.0,
     weightTrackingEnabled: false,
     weight: 0,
-    cue: "One arm presses while the other extends straight to the side (rings low); controlled descent."
+    cue: "Rings raised to waist/hip height; one arm presses while the other extends to the side. Lower straps as you get stronger."
   },
   {
     id: 11,
